@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: books
-        image: ghcr.io/badarinath-katti/cap-books:latest
+        image: ghcr.io/badarinath-katti/books:latest
         ports:
         - containerPort: 8080
         resources:

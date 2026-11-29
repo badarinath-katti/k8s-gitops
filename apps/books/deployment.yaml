@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: orders
-        image: ghcr.io/badarinath-katti/cap-orders:latest
+        image: ghcr.io/badarinath-katti/orders:latest
         ports:
         - containerPort: 8080
         resources:
