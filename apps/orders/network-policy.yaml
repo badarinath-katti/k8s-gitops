@@ -1,0 +1,42 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: orders-policy
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      app: orders
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: kube-system
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: traefik
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: orders-db
+    ports:
+    - port: 5432
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: vault
+    ports:
+    - port: 8200
+  - to:
+    - podSelector:
+        matchLabels:
+          app: books
+    ports:
+    - port: 8080
+  - ports:
+    - port: 53
+      protocol: UDP
