@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: books
+  namespace: default
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: books-db
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: books-db
+  serviceName: books-db
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: books-db
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "books-role"
+        vault.hashicorp.com/agent-inject-secret-password: "secret/data/myapp/books-db"
+        vault.hashicorp.com/agent-inject-template-password: |
+          {{- with secret "secret/data/myapp/books-db" -}}
+          {{ .Data.data.password }}
+          {{- end }}
+    spec:
+      serviceAccountName: books
+      containers:
+      - name: postgres
+        image: postgres:15-alpine
+        env:
+        - name: POSTGRES_USER
+          value: books
+        - name: POSTGRES_DB
+          value: books
+        - name: POSTGRES_PASSWORD_FILE
+          value: /vault/secrets/password
+        ports:
+        - containerPort: 5432
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "300m"
+            memory: "256Mi"
+        volumeMounts:
+        - name: books-data
+          mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: books-data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: books-db
+  namespace: default
+spec:
+  selector:
+    app: books-db
+  ports:
+  - port: 5432
+    targetPort: 5432
