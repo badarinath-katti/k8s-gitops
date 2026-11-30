@@ -11,7 +11,16 @@ spec:
     metadata:
       labels:
         app: books
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "books-role"
+        vault.hashicorp.com/agent-inject-secret-db-password: "secret/data/myapp/books-db"
+        vault.hashicorp.com/agent-inject-template-db-password: |
+          {{- with secret "secret/data/myapp/books-db" -}}
+          {{ .Data.data.password }}
+          {{- end }}
     spec:
+      serviceAccountName: books
       containers:
       - name: books
         image: ghcr.io/badarinath-katti/books:latest
