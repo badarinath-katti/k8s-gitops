@@ -1,20 +1,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: orders
+  name: books
   namespace: default
 spec:
   selector:
     matchLabels:
-      app: orders
+      app: books
   template:
     metadata:
       labels:
-        app: orders
+        app: books
     spec:
       containers:
-      - name: orders
-        image: ghcr.io/badarinath-katti/orders:latest
+      - name: books
+        image: ghcr.io/badarinath-katti/books:latest
         ports:
         - containerPort: 8080
         resources:
@@ -26,13 +26,13 @@ spec:
             memory: "512Mi"
         readinessProbe:
           httpGet:
-            path: /odata/v4/OrdersService/$metadata
+            path: /odata/v4/BooksService/$metadata
             port: 8080
           initialDelaySeconds: 30
           periodSeconds: 10
         livenessProbe:
           httpGet:
-            path: /odata/v4/OrdersService/$metadata
+            path: /odata/v4/BooksService/$metadata
             port: 8080
           initialDelaySeconds: 60
           periodSeconds: 15
@@ -40,11 +40,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: orders
+  name: books
   namespace: default
 spec:
   selector:
-    app: orders
+    app: books
   ports:
   - port: 80
     targetPort: 8080
