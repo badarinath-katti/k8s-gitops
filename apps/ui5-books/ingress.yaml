@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ui5-books-ingress
+  namespace: default
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  tls:
+  - hosts:
+    - myapp.local
+    secretName: myapp-tls-vault
+  rules:
+  - host: myapp.local
+    http:
+      paths:
+      - path: /books-ui
+        pathType: Prefix
+        backend:
+          service:
+            name: ui5-books
+            port:
+              number: 80
