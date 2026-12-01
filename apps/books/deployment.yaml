@@ -23,7 +23,7 @@ spec:
       serviceAccountName: books
       containers:
       - name: books
-        image: ghcr.io/badarinath-katti/books:latest
+        image: ghcr.io/badarinath-katti/books@sha256:3b22d62243eeb17a8cca110bb9b46866d33e3aaaa5794866e9a39f93d936c388
         ports:
         - containerPort: 8080
         resources:
