@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
       - name: ui5-orders
-        image: ghcr.io/badarinath-katti/ui5-orders:latest
+        image: ghcr.io/badarinath-katti/ui5-orders@sha256:65f48890df232c72413f61f4d13461061f8058dbfdd3a195992d937c11a2cfe9
         ports:
         - containerPort: 80
         resources:
